@@ -1,0 +1,42 @@
+{
+  "name": "boappa-mcp",
+  "version": "0.3.0",
+  "description": "Boappa JSON CLI, Codex skill and MCP server for Swedish housing association boards",
+  "private": true,
+  "type": "module",
+  "files": [
+    "boappa",
+    "dist/",
+    "docs/",
+    "skills/boappa/"
+  ],
+  "bin": {
+    "boappa": "boappa",
+    "boappa-mcp": "dist/server.js"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "start": "node dist/server.js",
+    "test": "npm run build && node --test test/*.test.js",
+    "check": "npm test && prettier --check src test skills README.md docs AGENTS.md package.json tsconfig.json"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^10.0.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "semi": false
+  }
+}

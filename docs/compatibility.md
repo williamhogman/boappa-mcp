@@ -1,0 +1,30 @@
+# Boappa compatibility and verification
+
+This client targets BRF administrators and board members using their own account. It talks to the same web API as the [Boappa web application](https://app.boappa.se/login). Direct requests use the method and path inventory in `src/routes.json` and preserve Boappa's JSON. Named helpers add input checks and multi-step workflows. Both interfaces use the same fixed API host and credentials.
+
+## Evidence and limits
+
+| Question                                    | Evidence                                                                                                                                                                                                                                                              | What remains to check                                                                                                                                  |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Which HTTP requests does the web app build? | Static inspection of the web bundle and public source map, recorded below. The JSON inventory preserves 280 observed method and path pairs with named ID placeholders. `boappa routes` identifies the nine routes that need specialized helpers.                      | A different app release can change routes, access checks or payloads.                                                                                  |
+| How are data and credentials sent?          | The login and request helpers show a JSON login, bearer header and `data` envelope. Web forms and request builders supply the field names, query encodings and time conversions. Some advanced patch bodies accept Boappa fields directly.                            | The server's full validation rules and the permissions of a particular account require authenticated verification.                                     |
+| Can an MCP client reach the service?        | An SDK client launched the compiled stdio server from a different working directory in read-only mode. `boappa_status` reached the public `GET /features` endpoint and reported the absence of a local session. An anonymous read of the protected feed returned 401. | These checks did not use a BRF account.                                                                                                                |
+| What did the local tests establish?         | The suite checks all route templates and dispatches named helpers against a simulated HTTP service. It verifies previews, redaction, error handling, CLI processes, the skill's JSON examples and MCP stdio clients.                                                  | Synthetic replies cannot verify live response shapes, uploaded file hosts, subscription features or mutation success. No production changes were made. |
+
+The route count differs from the operation count. For example, member review combines several reads, and board and resident ticket views use different paths within one operation. Export requests also contain a destination endpoint inside a request to `/users/ephemeral-endpoint`. Login and completing a personal signature are separate CLI actions. Account recovery, account deletion, Boappa staff functions and real-time subscriptions are outside the catalog.
+
+The account-specific BRF preference, association overview, member joins, review warnings, date filtering, availability calculations, import drafts and preview behavior are local design choices. Subprocess tests share a temporary configuration directory to verify that the CLI and an already-running MCP server pick up the same selection. Always verify the actual member, unit, recipient group and permissions before applying a change.
+
+## Static investigation record
+
+Examined on 2026-12-25 in Stockholm. The [web bundle](https://app.boappa.se/assets/index-VzIf7EQn.js) had SHA-256 `b5a8c6de8027839aeffdddf55253e864fea078110404b36206d630df6e052b16`. The [published map](https://app.boappa.se/assets/index-VzIf7EQn.js.map) had SHA-256 `6f09bd2f4858f4b6833af272161286394e66e3dca200c414d1ec6a6796e7412c`. The downloaded app and map are excluded from this project.
+
+- Static API inventory `ev_99296de02653ca250e4acaa0839f5a982e61ba84364bf342e55efe996ec5bc24`, summary `ev_f9bf1d8f1396c8e43b01aa424faff43e4d6d0519b01db729bdc6eb85acbddebd`. The JavaScript analyzer parsed 46 recovered API files, 281,736 bytes, with no parse failures. The inventory was cross-checked against the app's form handlers and URL builders. Client-side code provides no proof of server-side authorization or acceptance.
+- Earlier bundle analysis `ev_49c11b236abdbebf37aa9263a82686e06cd713147bf1619ce23df1b064810270` was incomplete due to analyzer memory limits. The published map and scoped API analysis supplied the missing detail.
+
+## Updating the client
+
+1. Compare a fresh public web release's API calls and form fields with `src/routes.json`. Use a placeholder such as `:societyId` for each variable path segment. Keep meaningful trailing slashes.
+2. Classify the route by its effect, including GETs that mutate state and POSTs used for searches. Standard JSON calls need only an inventory entry. Add a helper in `src/operations` for any additional workflow, permission check or special transport.
+3. Adjust the fixtures and add tests for the actual query, body and failure cases. Run `npm run check`. The test suite does not use real credentials.
+4. For a live read check, use a consenting account with `BOAPPA_READ_ONLY=1`. Run `doctor`, `societies` and `overview`, then test only the authorized feature. Avoid storing production data in fixtures or logs.

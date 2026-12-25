@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Boappa'
+  short_description: 'Manage a Swedish BRF through the Boappa API'
+  default_prompt: 'Use $boappa to review incoming membership requests and open tickets for my BRF.'

@@ -1,0 +1,103 @@
+{
+  "openTickets": {
+    "method": "GET",
+    "path": "/:societyId/ticket/board",
+    "query": {
+      "status": "open",
+      "page": 0
+    }
+  },
+  "ticketMessages": {
+    "method": "GET",
+    "path": "/:societyId/ticket/board/:ticketId/messages",
+    "query": {
+      "page": 0
+    }
+  },
+  "replyToMember": {
+    "method": "POST",
+    "path": "/:societyId/ticket/board/:ticketId/messages",
+    "body": {
+      "message": "Tack för din felanmälan. Vi återkommer.",
+      "documents": [],
+      "media": []
+    }
+  },
+  "assignTicket": {
+    "method": "POST",
+    "path": "/:societyId/ticket/board/:ticketId/assign",
+    "body": {
+      "assignedUserId": ":userId"
+    }
+  },
+  "closeTicket": {
+    "method": "POST",
+    "path": "/:societyId/ticket/board/:ticketId/status",
+    "body": {
+      "status": "closed"
+    }
+  },
+  "pendingRequests": {
+    "method": "POST",
+    "path": "/requests/get-per-societies",
+    "body": {
+      "societyIds": [":societyId"]
+    }
+  },
+  "directory": {
+    "method": "GET",
+    "path": "/societies/society/:societyId/users"
+  },
+  "units": {
+    "method": "GET",
+    "path": "/units/get-per-society/:societyId"
+  },
+  "entrances": {
+    "method": "POST",
+    "path": "/society-entrances/get-per-societies",
+    "body": {
+      "societyIds": [":societyId"]
+    }
+  },
+  "feed": {
+    "method": "GET",
+    "path": "/posts/feed",
+    "query": {
+      "societiesIds": ":societyId",
+      "search": "stämma"
+    }
+  },
+  "boardDocuments": {
+    "method": "GET",
+    "path": "/societies/:societyId/documents/name-search",
+    "query": {
+      "section": "board",
+      "q": "protokoll"
+    }
+  },
+  "boardEvents": {
+    "method": "POST",
+    "path": "/boardroom-events/get-per-societies",
+    "body": {
+      "societyIds": [":societyId"]
+    }
+  },
+  "contracts": {
+    "method": "POST",
+    "path": "/contracts/get-per-societies",
+    "body": {
+      "societyIds": [":societyId"]
+    }
+  },
+  "facilities": {
+    "method": "POST",
+    "path": "/facilities/get-per-societies/",
+    "body": {
+      "societyIds": [":societyId"]
+    }
+  },
+  "maintenance": {
+    "method": "GET",
+    "path": "/societies/:societyId/maintenance-plan"
+  }
+}

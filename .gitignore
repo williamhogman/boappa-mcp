@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+*.log
+.DS_Store
+session.json
+society-*.json
+*.tgz
+*.xlsx
+*.csv
+*.pdf
+reviewed.json
